@@ -12,7 +12,6 @@ void handle_client(int client_fd);
 void client_stackOverflow(int client_fd);
 void client_formatString(int client_fd);
 void client_heapOverflow(int client_fd);
-//void client_integerOverflow(int client_fd);
 
 int main(int argc, char* argv[])
 {
@@ -52,7 +51,7 @@ int main(int argc, char* argv[])
 	server_addr.sin_addr.s_addr = INADDR_ANY;
 	server_addr.sin_port = htons(PORT);
 
-	//Make sure the socket is bound to the specified address and port
+	// Make sure the socket is bound to the specified address and port
 	if (bind(server_fd,
 			(struct sockaddr *)&server_addr,
 			sizeof(server_addr)) < 0)
@@ -63,7 +62,8 @@ int main(int argc, char* argv[])
 	}
 
 	// Start listening for incoming connections
-	if (listen(server_fd, 5) < 0) {
+	if (listen(server_fd, 5) < 0)
+	{
 		fprintf(stderr, "listen");
 		close(server_fd);
 		return 1;
@@ -121,7 +121,8 @@ void handle_client(int client_fd)
 
 	ssize_t bytes_received = recv(client_fd, buffer, sizeof(buffer) - 1, 0);
 
-	if (bytes_received < 0) {
+	if (bytes_received < 0)
+	{
 		fprintf(stderr, "recv");
 		close(client_fd);
 		return;
@@ -145,7 +146,8 @@ void client_stackOverflow(int client_fd)
 	// Receive at most 256 bytes from the client
 	ssize_t bytes_received = recv(client_fd, buffer, 256, 0);
 
-	if (bytes_received < 0) {
+	if (bytes_received < 0)
+	{
 		fprintf(stderr, "recv");
 		close(client_fd);
 		return;
@@ -223,27 +225,3 @@ void client_heapOverflow(int client_fd)
 	free(buffer);
 	close(client_fd);
 }
-
-// Scrap Integer Overflow
-/*void client_integerOverflow(int client_fd)
-{
-	size_t buffer_input;
-
-	printf("Client connected.\n");
-
-	//The client supplies the number of items.
-	ssize_t received = recv(client_fd, &buffer_input, sizeof(buffer_input), 0);
-
-	// Implementing vulnerability through multiplication causing the integer overflow
-	size_t allocation_size = buffer_input * sizeof(int);
-
-	int *buffer = malloc(allocation_size);
-	
-	for (size_t i = 0; i < buffer_input; i++)
-		buffer[i] = i;
-
-	send(client_fd, "Request processed\n", 18, 0);
-
-	free(buffer);
-	close(client_fd);
-}*/
